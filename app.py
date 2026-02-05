@@ -22,6 +22,10 @@ if "vector_store" not in st.session_state:
     st.session_state.vector_store = None
 if "last_file" not in st.session_state:
     st.session_state.last_file = None
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+if "text_input_key" not in st.session_state:
+    st.session_state.text_input_key = 0
 
 # Sidebar with on-hover tabs
 with st.sidebar:
@@ -77,6 +81,7 @@ if tabs == "Upload":
                     st.success(
                         "✅ Document processed successfully! Go to Chat tab to ask questions."
                     )
+                    st.session_state.chat_history = []  # Clear old conversations
             except Exception as e:
                 st.error(f"Error loading document: {e}")
         else:
@@ -99,7 +104,9 @@ elif tabs == "Chat":
         top_k = st.session_state.get("top_k", 4)
 
         question = st.text_input(
-            "Enter your question here", placeholder="What are the main findings?"
+            "Enter your question here",
+            placeholder="What are the main findings?",
+            key=f"question_input_{st.session_state.text_input_key}"
         )
         ask_button = st.button("🔍 Ask", type="primary")
 
@@ -112,11 +119,37 @@ elif tabs == "Chat":
                         answer = generate_answer(
                             st.session_state.vector_store, question, k=top_k
                         )
-                        st.subheader("📝 Answer:")
-                        st.write(answer)
+
+                        # Save to history as dictionary
+                        st.session_state.chat_history.append({
+                            "question": question,
+                            "answer": answer
+                        })
+
+                        # Store latest answer to display after rerun
+                        st.session_state.latest_answer = answer
+                        st.session_state.latest_question = question
+
+                        # Clear input by incrementing key
+                        st.session_state.text_input_key += 1
+                        st.rerun()
 
             except Exception as e:
                 st.error(f"Error generating answer: {e}")
+
+        # Display latest answer (persists after rerun)
+        if hasattr(st.session_state, 'latest_answer') and st.session_state.latest_answer:
+            st.subheader("📝 Answer:")
+            st.write(st.session_state.latest_answer)
+
+        # Display conversation history
+        if st.session_state.chat_history:
+            st.divider()
+            st.subheader("Conversation History")
+            for i, chat in enumerate(reversed(st.session_state.chat_history)):
+                with st.expander(f"Q{len(st.session_state.chat_history) - i}: {chat['question'][:50]}..."):
+                    st.write(f"**Question:** {chat['question']}")
+                    st.write(f"**Answer:** {chat['answer']}")
 
 # Tab 3: Settings
 elif tabs == "Settings":
