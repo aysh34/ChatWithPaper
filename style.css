@@ -1,0 +1,42 @@
+/* Sidebar styling */
+section[data-testid="stSidebar"] {
+  background-color: #111;
+  color: white;
+}
+
+/* Tab styling */
+.stTabs [data-baseweb="tab-list"] {
+  gap: 2px;
+}
+
+.stTabs [data-baseweb="tab"] {
+  height: 50px;
+  white-space: pre-wrap;
+  background-color: #1f1f1f;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 10px;
+}
+
+.stTabs [aria-selected="true"] {
+  background-color: #4a4a4a;
+}
+
+/* Button styling */
+button[kind="primary"] {
+  background-color: #0066cc;
+  color: white;
+}
+
+/* Remove padding from main content */
+.block-container {
+  padding-top: 2rem;
+  padding-bottom: 0rem;
+}
+
+/* Icon styling */
+span[data-baseweb="icon"] {
+  margin-right: 8px;
+}
